@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Dashboard | TaskMaster{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><p class="eyebrow mb-1">YOUR WORKSPACE</p><h1 class="h2 fw-bold mb-1">My tasks</h1><p class="text-muted mb-0">A little progress every day adds up.</p></div><a class="btn btn-primary" href="{% url 'add_task' %}">＋ Add task</a></div>
+<div class="row g-3 mb-4">
+<div class="col-md-4"><div class="stat-card"><span>Total tasks</span><strong>{{ total_count }}</strong></div></div>
+<div class="col-md-4"><div class="stat-card"><span>Pending</span><strong>{{ pending_count }}</strong></div></div>
+<div class="col-md-4"><div class="stat-card"><span>Completed</span><strong>{{ completed_count }}</strong></div></div>
+</div>
+<form method="get" class="row g-2 mb-3"><div class="col-md-7"><input class="form-control" name="q" value="{{ query }}" placeholder="Search tasks..."></div><div class="col-md-3"><select class="form-select" name="status"><option value="all" {% if status == 'all' %}selected{% endif %}>All tasks</option><option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option><option value="completed" {% if status == 'completed' %}selected{% endif %}>Completed</option></select></div><div class="col-md-2 d-grid"><button class="btn btn-dark">Apply</button></div></form>
+<div class="task-list">
+{% for task in tasks %}<article class="task-card {% if task.completed %}is-complete{% endif %}">
+  <div class="d-flex gap-3 align-items-start">
+    <form method="post" action="{% url 'toggle_task' task.pk %}">{% csrf_token %}<button class="check-btn" title="Toggle completion">{% if task.completed %}✓{% else %}○{% endif %}</button></form>
+    <div class="flex-grow-1"><div class="d-flex flex-wrap gap-2 align-items-center"><h2 class="h6 mb-0 {% if task.completed %}text-decoration-line-through text-muted{% endif %}">{{ task.title }}</h2><span class="priority priority-{{ task.priority|lower }}">{{ task.priority }}</span><span class="category">{{ task.category }}</span></div>
+      {% if task.description %}<p class="text-muted small mt-2 mb-1">{{ task.description }}</p>{% endif %}
+      <small class="text-muted">{% if task.due_date %}Due {{ task.due_date|date:'M d, Y' }}{% else %}No due date{% endif %}</small>
+    </div>
+    <div class="d-flex gap-2"><a class="btn btn-sm btn-light" href="{% url 'edit_task' task.pk %}">Edit</a><form method="post" action="{% url 'delete_task' task.pk %}" onsubmit="return confirm('Delete this task?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form></div>
+  </div>
+</article>{% empty %}<div class="empty-state"><div class="display-6">☀</div><h3 class="h5">Nothing here yet</h3><p class="text-muted">Add a task to get your day moving.</p><a href="{% url 'add_task' %}" class="btn btn-primary">Create your first task</a></div>{% endfor %}
+</div>{% endblock %}
